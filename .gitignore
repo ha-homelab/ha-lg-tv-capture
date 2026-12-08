@@ -21,3 +21,5 @@ timeout-*
 oom-*
 .fuzz-preflight/
 A*S.md
+
+AGENTS.md
