@@ -1,5 +1,9 @@
 # LG TV Capture
 
+[![Fuzzing: RC only](https://img.shields.io/badge/Fuzzing-RC%20only-blue)](docs/fuzzing.md)
+
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/15477/badge)](https://www.bestpractices.dev/en/projects/15477)
+
 On-demand screenshots of an LG webOS television, exposed as a Home Assistant
 snapshot camera. Reuses the TV connection already paired by Home Assistant's
 built-in **LG webOS Smart TV** integration. No root access, developer mode,
@@ -12,8 +16,10 @@ empty or black image; this integration does not bypass content protection.
 
 ## Install
 
-Requires **Home Assistant 2026.10.1 or newer**. Automated tests target 2026.10.1;
-future releases may require compatibility updates.
+Requires **Home Assistant 2026.10.1 or newer**. The locked test environment targets
+Home Assistant 2026.11.0b6 with the matching official `pytest-homeassistant`
+package. This is a development dependency; installing the integration does not
+install a Home Assistant beta. Future releases may require compatibility updates.
 
 ### HACS custom repository
 
@@ -135,3 +141,17 @@ ha-homelab projects. See [release operations](docs/release-workflow.md).
 
 Repository settings, required checks and release protection are managed in
 [Terraform](https://github.com/4alvit/terraform-github-ha-homelab).
+
+## Project practices
+
+[Contribute](CONTRIBUTING.md) · [Governance](GOVERNANCE.md) ·
+[Code of Conduct](CODE_OF_CONDUCT.md) · [Roadmap](ROADMAP.md) ·
+[Quality and assessment scope](docs/quality.md)
+
+## Release-candidate fuzzing
+
+The public release pipeline qualifies each RC with bounded, offline Atheris
+campaigns for capture URLs, synthetic JPEGs and paired-certificate validation.
+Ordinary CI replays the synthetic regression corpus without mutation campaigns.
+See [targets, limits and reproduction commands](docs/fuzzing.md). These checks
+do not connect to a television or establish firmware compatibility.
