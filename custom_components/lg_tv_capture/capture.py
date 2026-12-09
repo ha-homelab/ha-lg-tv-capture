@@ -3,26 +3,21 @@
 from __future__ import annotations
 
 import asyncio
-import base64
-import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from hashlib import sha256
-from io import BytesIO
 from time import monotonic, time
 from typing import Any, NotRequired, TypedDict
-from urllib.parse import urlsplit
 
-from aiohttp import ClientTimeout, Fingerprint
+from aiohttp import ClientTimeout
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from PIL import Image
+
+from .frame_validation import MAX_BYTES, capture_url, paired_fingerprint, thumbnail
 
 DOMAIN = "lg_tv_capture"
 INTERVAL = 60
-MAX_BYTES = 2_000_000
 ACTIVE_STATES = frozenset({"on", "playing", "paused", "idle", "buffering"})
 
 
@@ -71,52 +66,6 @@ def get_capture(hass: HomeAssistant, entity_id: str) -> TVCapture:
 async def async_get_frame(hass: HomeAssistant, entity_id: str) -> Frame:
     """Get a shared frame for trusted code, with the same one-minute cooldown."""
     return await get_capture(hass, entity_id).get()
-
-
-def capture_url(uri: str, host: str) -> str:
-    """Accept only the paired host's exact HTTPS capture resource shape."""
-    if not isinstance(uri, str) or not isinstance(host, str):
-        raise ValueError("Unexpected TV capture URL")
-    # Reject parser-normalized whitespace/control characters and escaped paths.
-    if any(ord(char) <= 32 or ord(char) == 127 for char in uri):
-        raise ValueError("Unexpected TV capture URL")
-    url = urlsplit(uri)
-    if (
-        url.scheme != "https"
-        or url.hostname != host.lower()
-        or url.port != 3001
-        or url.username is not None
-        or url.password is not None
-        or "?" in uri
-        or "#" in uri
-        or not re.fullmatch(r"/resources/[A-Za-z0-9_-]{1,128}/capture\.jpg", url.path)
-    ):
-        raise ValueError("Unexpected TV capture URL")
-    return uri
-
-
-def thumbnail(data: bytes) -> str:
-    """Decode a complete bounded JPEG; re-encode without source metadata."""
-    if (
-        len(data) > MAX_BYTES
-        or not data.startswith(b"\xff\xd8")
-        or not data.endswith(b"\xff\xd9")
-    ):
-        raise ValueError("Incomplete or oversized TV JPEG")
-    with Image.open(BytesIO(data)) as source:
-        if source.format != "JPEG" or not (
-            0 < source.width <= 1920 and 0 < source.height <= 1080
-        ):
-            raise ValueError("Unexpected TV image size or format")
-        source.load()
-        image = source.convert("RGB")
-        image.thumbnail((480, 270))
-        # A fresh pixel image also drops EXIF, ICC profiles and JPEG comments.
-        clean = Image.new("RGB", image.size)
-        clean.paste(image)
-        output = BytesIO()
-        clean.save(output, format="JPEG", quality=80)
-    return "data:image/jpeg;base64," + base64.b64encode(output.getvalue()).decode()
 
 
 class TVCapture:
@@ -182,7 +131,7 @@ class TVCapture:
                 client.connection,
                 self._generation,
             )
-        except (AttributeError, KeyError, TypeError, ValueError):
+        except AttributeError, KeyError, TypeError, ValueError:
             return None
 
     async def get(self) -> Frame:
@@ -235,7 +184,7 @@ class TVCapture:
         tls = client.connection.get_extra_info("ssl_object")
         if not tls or not (certificate := tls.getpeercert(binary_form=True)):
             raise ValueError("Paired TLS connection required")
-        fingerprint = Fingerprint(sha256(certificate).digest())
+        fingerprint = paired_fingerprint(certificate)
         reply = await client.request("tv/executeOneShot")
         if not isinstance(reply, dict) or reply.get("returnValue") is not True:
             raise ValueError("TV capture failed")
