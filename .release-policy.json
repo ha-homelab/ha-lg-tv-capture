@@ -6,7 +6,8 @@
   "version_file": "custom_components/lg_tv_capture/manifest.json",
   "validation_workflows": [
     "tests.yml",
-    "security.yml"
+    "security.yml",
+    "toolkit-drift.yml"
   ],
   "artifact_pattern": "release-assets*",
   "local_checks": [
@@ -48,16 +49,16 @@
         "value": "package"
       }
     ],
-    "toolkit_revision": "0b674066266512c6ff1f72b5d98d36b4ea42141c",
+    "toolkit_revision": "28ff8fea84401c9b85446eafa3332af1b6d4f7db",
     "required_build_receipts": [
       "release-inputs-integration.json",
       "release-inputs-signature.json"
     ]
   },
-  "toolkit_revision": "0b674066266512c6ff1f72b5d98d36b4ea42141c",
+  "toolkit_revision": "28ff8fea84401c9b85446eafa3332af1b6d4f7db",
   "sign_releases": true,
   "fuzzing": {
-    "toolkit_ref": "3807731e436820adb0ea705d3e5d741012d60046"
+    "toolkit_ref": "28ff8fea84401c9b85446eafa3332af1b6d4f7db"
   },
   "change_scope": {
     "documentation_paths": [
