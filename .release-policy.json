@@ -49,16 +49,16 @@
         "value": "package"
       }
     ],
-    "toolkit_revision": "943d034ed9ec5ec92490f22e5cc7e6f9d244e1fd",
+    "toolkit_revision": "8b4c4f833d000c53f00ab426e598672c2fab339a",
     "required_build_receipts": [
       "release-inputs-integration.json",
       "release-inputs-signature.json"
     ]
   },
-  "toolkit_revision": "943d034ed9ec5ec92490f22e5cc7e6f9d244e1fd",
+  "toolkit_revision": "8b4c4f833d000c53f00ab426e598672c2fab339a",
   "sign_releases": true,
   "fuzzing": {
-    "toolkit_ref": "943d034ed9ec5ec92490f22e5cc7e6f9d244e1fd"
+    "toolkit_ref": "8b4c4f833d000c53f00ab426e598672c2fab339a"
   },
   "change_scope": {
     "documentation_paths": [
