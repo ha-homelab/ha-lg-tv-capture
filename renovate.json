@@ -20,6 +20,13 @@
   ],
   "packageRules": [
     {
+      "description": "Hold the Python lock. Every pep621 update regenerates uv.lock, and the reviewed runner does that with uv lock --no-build while pyric 0.1.6.3 (transitive through habluetooth -> bluetooth-auto-recovery) and PyTurboJPEG 1.8.3 publish no wheels, so no regeneration can succeed here: the branch keeps the new pin and the old lock, stays green, and fails the fleet run's own artifact qualification. Cost: this repository stops receiving pep621 updates for its dev group (pytest-homeassistant, aiowebostv, PyTurboJPEG, ruff). Its runtime dependency set is empty, so nothing deployed is held. Lift: run uv lock locally with builds allowed (uv lock --upgrade-package <name>), commit the lock with the requirement change, and re-enable once uv lock --no-build succeeds from a cold cache — that is, once nothing in the graph is sdist-only.",
+      "matchManagers": [
+        "pep621"
+      ],
+      "enabled": false
+    },
+    {
       "matchManagers": [
         "pep621"
       ],
