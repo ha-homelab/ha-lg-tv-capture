@@ -9,8 +9,8 @@ dependencies = []
 [dependency-groups]
 dev = [
   "pytest-homeassistant==2026.12.3",
-  "aiowebostv==0.10.0",
-  "PyTurboJPEG==1.8.3",
+  "aiowebostv==2.0.3",
+  "PyTurboJPEG==2.6.1",
   "ruff==0.17.8",
 ]
 
